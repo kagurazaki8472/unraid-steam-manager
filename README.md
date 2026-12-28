@@ -6,11 +6,11 @@ A lightweight Docker container for Unraid that bundles **SteamCMD**, **LinuxGSM*
 
 1. Download `steam-server-manager.xml` into your Unraid server's user templates folder:
    ```bash
-   wget -O /boot/config/plugins/dockerMan/templates-user/my-Steam-Server-Manager.xml https://githubusercontent.com/kagurazaki8472/unraid-steam-manager/unraid-template.xml
+   wget -O /boot/config/plugins/dockerMan/templates-user/Steam-Server-Manager.xml https://githubusercontent.com/kagurazaki8472/unraid-steam-manager/steam-server-manager.xml
    ```
 2. In the Unraid WebUI, go to **Docker** -> **Add Container**.
 3. Under **Template**, select **Steam-Server-Manager**.
-4. Change the default `WEB_PASS` (`changeme`) to a secure password.
+4. User (admin), Change the default `WEB_PASS` (`changeme`) to a secure password.
 5. Add the required **TCP/UDP Ports** for each Steam game server you plan to host.
 6. Click **Apply**.
 
