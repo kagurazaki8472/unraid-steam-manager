@@ -4,9 +4,9 @@ A lightweight Docker container for Unraid that bundles **SteamCMD**, **LinuxGSM*
 
 ## Installation on Unraid
 
-1. Download `unraid-template.xml` into your Unraid server's user templates folder:
+1. Download `steam-server-manager.xml` into your Unraid server's user templates folder:
    ```bash
-   wget -O /boot/config/plugins/dockerMan/templates-user/my-Steam-Server-Manager.xml https://githubusercontent.com<YOUR_GITHUB_USERNAME>/<YOUR_REPO_NAME>/main/unraid-template.xml
+   wget -O /boot/config/plugins/dockerMan/templates-user/my-Steam-Server-Manager.xml https://githubusercontent.com/kagurazaki8472/unraid-steam-manager/unraid-template.xml
    ```
 2. In the Unraid WebUI, go to **Docker** -> **Add Container**.
 3. Under **Template**, select **Steam-Server-Manager**.
