@@ -12,7 +12,7 @@
   <Overview>Multi-Steam game server manager for Unraid powered by LinuxGSM and a ttyd browser terminal.</Overview>
   <Category>GameServers:</Category>
   <WebUI>http://[IP]:[PORT:7681]</WebUI>
-  <TemplateURL>https://githubusercontent.com/kagurazaki8472/unraid-steam-manager/main/unraid-template.xml</TemplateURL>
+  <TemplateURL>https://githubusercontent.com/kagurazaki8472/unraid-steam-manager/steam-server-manager.xml</TemplateURL>
   <Icon>https://githubusercontent.com</Icon>
   <ExtraParams/>
   <PostArgs/>
