@@ -28,7 +28,6 @@ def get_servers():
     if not os.path.exists(BASE_DIR):
         return servers
     
-    # Check active tmux sessions to see which servers are online
     try:
         tmux_out = subprocess.check_output(["tmux", "ls"], stderr=subprocess.DEVNULL).decode()
     except subprocess.CalledProcessError:
@@ -39,7 +38,6 @@ def get_servers():
         if not os.path.isdir(folder_path):
             continue
         
-        # Find the LinuxGSM executable script (*server)
         lgsm_script = None
         for item in os.listdir(folder_path):
             if item.endswith("server") and os.path.isfile(os.path.join(folder_path, item)):
@@ -92,7 +90,6 @@ def server_action(server, cmd):
 @app.route("/logs/<server>")
 @requires_auth
 def view_logs(server):
-    # Check if an installation log exists first
     install_log = f"/tmp/install_{server}.log"
     if os.path.exists(install_log):
         with open(install_log, "r") as f:
@@ -106,6 +103,46 @@ def view_logs(server):
             with open(latest_log, "r", errors="ignore") as f:
                 return jsonify({"logs": f.read()[-5000:]})
     return jsonify({"logs": "No console logs found yet."})
+
+@app.route("/configs/<server>")
+@requires_auth
+def list_configs(server):
+    server_root = os.path.abspath(os.path.join(BASE_DIR, server))
+    if not server_root.startswith(os.path.abspath(BASE_DIR)):
+        return jsonify({"error": "Invalid server path"}), 400
+
+    config_files = []
+    # Scan LinuxGSM config folder and game serverfiles folder for .cfg, .ini, .json, .properties
+    allowed_exts = (".cfg", ".ini", ".json", ".properties", ".yaml", ".yml")
+    for root, dirs, files in os.walk(server_root):
+        # Skip heavy binary/asset folders to keep scanning instant
+        dirs[:] = [d for d in dirs if d not in ("steamcmd", "log", "backup", "tmp")]
+        for file in files:
+            if file.endswith(allowed_exts):
+                rel_path = os.path.relpath(os.path.join(root, file), server_root)
+                config_files.append(rel_path)
+
+    return jsonify({"files": sorted(config_files)})
+
+@app.route("/config_content/<server>", methods=["GET", "POST"])
+@requires_auth
+def config_content(server):
+    rel_path = request.args.get("file", "")
+    server_root = os.path.abspath(os.path.join(BASE_DIR, server))
+    target_path = os.path.abspath(os.path.join(server_root, rel_path))
+
+    # Prevent directory traversal attacks
+    if not target_path.startswith(server_root) or not os.path.isfile(target_path):
+        return jsonify({"error": "Invalid file path"}), 400
+
+    if request.method == "POST":
+        new_content = request.json.get("content", "")
+        with open(target_path, "w", encoding="utf-8") as f:
+            f.write(new_content)
+        return jsonify({"status": "Saved successfully!"})
+
+    with open(target_path, "r", encoding="utf-8", errors="ignore") as f:
+        return jsonify({"content": f.read()})
 
 if __name__ == "__main__":
     app.run(host="0.0.0.0", port=7681)
