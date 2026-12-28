@@ -1,18 +1,18 @@
 <?xml version="1.0"?>
 <Container version="2">
   <Name>Steam-Server-Manager</Name>
-  <Repository>ghcr.io/<YOUR_GITHUB_USERNAME>/<YOUR_REPO_NAME>:latest</Repository>
+  <Repository>ghcr.io/kagurazaki8472/unraid-steam-manager:latest</Repository>
   <Registry>https://ghcr.io</Registry>
   <Network>bridge</Network>
   <MyIP/>
   <Shell>bash</Shell>
   <Privileged>false</Privileged>
-  <Support>https://github.com<YOUR_GITHUB_USERNAME>/<YOUR_REPO_NAME>/issues</Support>
-  <Project>https://github.com<YOUR_GITHUB_USERNAME>/<YOUR_REPO_NAME></Project>
+  <Support>https://github.com/kagurazaki8472/unraid-steam-manager/issues</Support>
+  <Project>https://github.com/kagurazaki8472/unraid-steam-manager</Project>
   <Overview>Multi-Steam game server manager for Unraid powered by LinuxGSM and a ttyd browser terminal.</Overview>
   <Category>GameServers:</Category>
   <WebUI>http://[IP]:[PORT:7681]</WebUI>
-  <TemplateURL>https://githubusercontent.com<YOUR_GITHUB_USERNAME>/<YOUR_REPO_NAME>/main/unraid-template.xml</TemplateURL>
+  <TemplateURL>https://githubusercontent.com/kagurazaki8472/unraid-steam-manager/main/unraid-template.xml</TemplateURL>
   <Icon>https://githubusercontent.com</Icon>
   <ExtraParams/>
   <PostArgs/>
