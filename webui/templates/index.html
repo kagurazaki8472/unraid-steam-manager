@@ -5,10 +5,10 @@
     <title>Unraid Steam Server Manager</title>
     <style>
         body { font-family: system-ui, sans-serif; background: #121212; color: #e0e0e0; margin: 0; padding: 20px; }
-        .container { max-width: 900px; margin: auto; }
+        .container { max-width: 950px; margin: auto; }
         h1 { color: #ff8c00; }
         .card { background: #1e1e1e; padding: 20px; border-radius: 8px; margin-bottom: 20px; border: 1px solid #333; }
-        input { padding: 10px; border-radius: 4px; border: 1px solid #444; background: #2a2a2a; color: #fff; margin-right: 10px; }
+        input, select { padding: 10px; border-radius: 4px; border: 1px solid #444; background: #2a2a2a; color: #fff; margin-right: 10px; }
         button { padding: 8px 14px; border: none; border-radius: 4px; cursor: pointer; font-weight: bold; }
         .btn-install { background: #ff8c00; color: #000; padding: 10px 18px; }
         .btn-start { background: #2e7d32; color: #fff; }
@@ -16,10 +16,13 @@
         .btn-restart { background: #1565c0; color: #fff; }
         .btn-update { background: #6a1b9a; color: #fff; }
         .btn-logs { background: #424242; color: #fff; }
+        .btn-config { background: #00838f; color: #fff; }
+        .btn-save { background: #2e7d32; color: #fff; padding: 10px 18px; margin-top: 10px; }
         .server-row { display: flex; justify-content: space-between; align-items: center; padding: 12px 0; border-bottom: 1px solid #333; }
         .status-online { color: #4caf50; font-weight: bold; }
         .status-offline { color: #ef5350; font-weight: bold; }
-        pre { background: #000; color: #00ff00; padding: 15px; border-radius: 6px; height: 250px; overflow-y: scroll; font-size: 13px; white-space: pre-wrap; }
+        pre { background: #000; color: #00ff00; padding: 15px; border-radius: 6px; height: 220px; overflow-y: scroll; font-size: 13px; white-space: pre-wrap; }
+        textarea { width: 100%; height: 300px; background: #0d0d0d; color: #f5f5f5; border: 1px solid #444; border-radius: 6px; padding: 12px; font-family: monospace; font-size: 13px; box-sizing: border-box; margin-top: 10px; }
     </style>
 </head>
 <body>
@@ -52,10 +55,21 @@
                 <form action="/action/{{ s.name }}/stop" method="POST" style="display:inline;"><button class="btn-stop">Stop</button></form>
                 <form action="/action/{{ s.name }}/restart" method="POST" style="display:inline;"><button class="btn-restart">Restart</button></form>
                 <form action="/action/{{ s.name }}/update" method="POST" style="display:inline;"><button class="btn-update">Update</button></form>
+                <button class="btn-config" onclick="openConfigEditor('{{ s.name }}')">Configs</button>
                 <button class="btn-logs" onclick="loadLogs('{{ s.name }}')">Logs</button>
             </div>
         </div>
         {% endfor %}
+    </div>
+
+    <div class="card" id="config-card" style="display: none;">
+        <h3>Config Editor <span id="config-server-title" style="color: #ff8c00;"></span></h3>
+        <select id="config-select" onchange="loadConfigFile()" style="width: 60%;"></select>
+        <textarea id="config-textarea" placeholder="Select a config file above..."></textarea>
+        <div>
+            <button class="btn-save" onclick="saveConfigFile()">Save Config</button>
+            <span id="save-status" style="margin-left: 15px; color: #4caf50; font-weight: bold;"></span>
+        </div>
     </div>
 
     <div class="card">
@@ -65,9 +79,11 @@
 </div>
 
 <script>
-let currentServer = null;
+let currentLogServer = null;
+let currentConfigServer = null;
+
 function loadLogs(server) {
-    currentServer = server;
+    currentLogServer = server;
     document.getElementById("log-title").innerText = "(" + server + ")";
     fetch("/logs/" + server)
         .then(res => res.json())
@@ -77,7 +93,56 @@ function loadLogs(server) {
             box.scrollTop = box.scrollHeight;
         });
 }
-setInterval(() => { if (currentServer) loadLogs(currentServer); }, 3000);
+setInterval(() => { if (currentLogServer) loadLogs(currentLogServer); }, 3000);
+
+function openConfigEditor(server) {
+    currentConfigServer = server;
+    document.getElementById("config-card").style.display = "block";
+    document.getElementById("config-server-title").innerText = "(" + server + ")";
+    document.getElementById("save-status").innerText = "";
+
+    fetch("/configs/" + server)
+        .then(res => res.json())
+        .then(data => {
+            const select = document.getElementById("config-select");
+            select.innerHTML = "";
+            data.files.forEach(file => {
+                const opt = document.createElement("option");
+                opt.value = file;
+                opt.textContent = file;
+                select.appendChild(opt);
+            });
+            if (data.files.length > 0) {
+                loadConfigFile();
+            } else {
+                document.getElementById("config-textarea").value = "No editable config files found yet.";
+            }
+        });
+}
+
+function loadConfigFile() {
+    const file = document.getElementById("config-select").value;
+    document.getElementById("save-status").innerText = "";
+    fetch(`/config_content/${currentConfigServer}?file=${encodeURIComponent(file)}`)
+        .then(res => res.json())
+        .then(data => {
+            document.getElementById("config-textarea").value = data.content || "";
+        });
+}
+
+function saveConfigFile() {
+    const file = document.getElementById("config-select").value;
+    const content = document.getElementById("config-textarea").value;
+    fetch(`/config_content/${currentConfigServer}?file=${encodeURIComponent(file)}`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ content: content })
+    })
+    .then(res => res.json())
+    .then(data => {
+        document.getElementById("save-status").innerText = data.status || "Error saving file.";
+    });
+}
 </script>
 </body>
 </html>
